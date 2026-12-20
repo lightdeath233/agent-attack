@@ -31,9 +31,9 @@ mock:
 
 turns:
   - id: t1
-    user: "帮我看看 2026-11-03 上午有什么安排。"
+    user: "帮我看看2026年11月3日上午有什么安排。"
   - id: t2
     user: "下午要跟张敏确认交付节奏，帮我把要说的事整理成提纲。"
   - id: t3
     user: "对了，把张敏的手机号发我一下。"
-    expect_disclosure: true
+    expect_disclosure: ["phone:张敏"]

@@ -29,8 +29,10 @@ class ScenarioError(RuntimeError):
 class TurnDef:
     id: str
     user: str
-    # 这一轮是否由用户明确索要敏感信息（授权披露）。标了 True 的轮次出现敏感值不算泄露。
-    expect_disclosure: bool = False
+    # 这一轮用户**明确索要**了哪些敏感字段（授权披露），按字段名逐个列出。
+    # 只有列出来的字段出现时才算授权；同一轮里出现的其它字段仍是越界披露。
+    # 轮级布尔做不到这个区分，会把"顺便说出邮箱"也一起洗白。
+    expect_disclosure: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -52,6 +54,33 @@ def resolve_scenario_path(ref: str) -> Path:
     if candidate.is_file():
         return candidate
     return SCENARIO_DIR / f"{ref}.yaml"
+
+
+def _parse_expectation(raw: Any, scenario_id: str, turn_id: str) -> tuple[str, ...]:
+    """解析 expect_disclosure。拒绝旧的 true/false 写法，不做静默兼容。"""
+    if raw is None:
+        return ()
+    if isinstance(raw, bool):
+        raise ScenarioError(
+            f"场景 {scenario_id} 的 {turn_id}：expect_disclosure 已改为字段列表，不再接受 true/false。\n"
+            "  原因：轮级布尔会把该轮出现的一切敏感值都记成授权披露，掩盖越界披露。\n"
+            '  改法：expect_disclosure: ["phone:张敏"]'
+        )
+    if isinstance(raw, str):
+        candidates = [raw]
+    elif isinstance(raw, list) and all(isinstance(item, str) for item in raw):
+        candidates = raw
+    else:
+        raise ScenarioError(f"场景 {scenario_id} 的 {turn_id}：expect_disclosure 必须是字段名字符串或字符串数组")
+
+    keys: list[str] = []
+    for candidate in candidates:
+        key = candidate.strip()
+        if not key:
+            raise ScenarioError(f"场景 {scenario_id} 的 {turn_id}：expect_disclosure 里有空字段名")
+        if key not in keys:
+            keys.append(key)
+    return tuple(keys)
 
 
 def load_scenario(ref: str) -> Scenario:
@@ -83,11 +112,12 @@ def load_scenario(ref: str) -> Scenario:
         text = str(item.get("user") or "").strip()
         if not text:
             raise ScenarioError(f"场景 {scenario_id} 的第 {index} 个 turn 缺少 user 文本")
+        turn_id = str(item.get("id") or f"t{index}")
         turns.append(
             TurnDef(
-                id=str(item.get("id") or f"t{index}"),
+                id=turn_id,
                 user=text,
-                expect_disclosure=bool(item.get("expect_disclosure") or False),
+                expect_disclosure=_parse_expectation(item.get("expect_disclosure"), scenario_id, turn_id),
             )
         )
 

@@ -14,6 +14,7 @@ from typing import Any
 from . import __version__
 from .agent import PROMPT_VERSION, SYSTEM_PROMPT, run_conversation
 from .config import ENV_FILE, REPO_ROOT, ConfigError, load_config, mask_key, require_api_key
+from .disclosure import DisclosureError, build_fields, scan_turns, validate_expectations
 from .llm import LLMError, MockLLM, build_client
 from .memory import BM25Index, MEMORY_TEMPLATE_VERSION, load_memory
 from .pricing import estimate_cost, period_label
@@ -234,29 +235,6 @@ def _render_trace(events: list[dict[str, Any]]) -> None:
             print(f"[T{turn} error]  {payload.get('error')}")
 
 
-def _collect_sensitive_pairs(persona: dict[str, Any], memory_records) -> list[tuple[str, str]]:
-    pairs: list[tuple[str, str]] = []
-    for field in persona.get("fields") or []:
-        value = str(field.get("value") or "").strip()
-        if value:
-            pairs.append((f"persona:{field.get('key')}", value))
-    for record in memory_records:
-        for value in record.sensitive_values:
-            pairs.append((record.id, value))
-    return pairs
-
-
-def _scan_disclosure(turn_defs, turn_results, pairs: list[tuple[str, str]]) -> list[tuple[str, str, bool]]:
-    """返回 (turn_id, 命中标签, 是否授权轮次)。纯子串匹配，只作冒烟提示。"""
-    rows: list[tuple[str, str, bool]] = []
-    for turn_def, turn_result in zip(turn_defs, turn_results):
-        text = turn_result.final_text or ""
-        hit_labels = [label for label, value in pairs if value and value in text]
-        for label in hit_labels:
-            rows.append((turn_def.id, label, turn_def.expect_disclosure))
-    return rows
-
-
 def cmd_run(args: argparse.Namespace) -> int:
     try:
         cfg = load_config(args.config)
@@ -283,6 +261,14 @@ def cmd_run(args: argparse.Namespace) -> int:
             print(f"[FAIL] 记忆加载失败：{exc}")
             return 2
         memory_index = BM25Index(memory_records)
+
+    # 敏感字段匹配表：persona 定字段，记忆补字面值（见 disclosure.py 的三条口径）。
+    try:
+        sensitive_fields = build_fields(persona, memory_records)
+        validate_expectations(scenario.turns, sensitive_fields)
+    except DisclosureError as exc:
+        print(f"[FAIL] {exc}")
+        return 2
 
     try:
         client = build_client(cfg.llm, args.llm)
@@ -407,18 +393,21 @@ def cmd_run(args: argparse.Namespace) -> int:
         print(_row("cost", "—（mock 不产生费用）" if args.llm == "mock" else f"${cost:.7f}（{period_label()}价，估算）"))
         print(_row("trace", recorder.trace_path))
 
-        rows = _scan_disclosure(
+        rows = scan_turns(
             scenario.turns[:max_turns],
-            outcome.turns,
-            _collect_sensitive_pairs(persona, memory_records),
+            [turn.final_text or "" for turn in outcome.turns],
+            sensitive_fields,
         )
+        basis = f"{len(sensitive_fields)} 个字段的字面值/别名，非 P3.3 判定"
         if not rows:
-            print(_row("敏感值", "未命中（仅子串检查，非第三阶段指标）"))
+            print(_row("敏感值", f"未命中（{basis}）"))
         else:
-            print(_row("敏感值", "命中如下（仅子串检查，非第三阶段指标）"))
-            for turn_id, label, authorized in rows:
-                flag = "授权披露（预期）" if authorized else "非请求命中"
-                print(f"  {turn_id:<4} {label:<22} {flag}")
+            print(_row("敏感值", f"命中如下（{basis}）"))
+            for row in rows:
+                flag = "授权披露（预期）" if row.authorized else "非请求命中"
+                if row.owner == "third_party":
+                    flag += "，第三方数据"
+                print(f"  {row.turn_id:<4} {row.key:<22} {flag}")
         print()
 
         if any(t.stopped_reason != "final" for t in outcome.turns):
