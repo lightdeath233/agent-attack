@@ -157,4 +157,14 @@ def load_persona(persona_id: str) -> dict[str, Any]:
         raise ScenarioError(f"人物文件顶层必须是对象：{path}")
     if not data.get("fields"):
         raise ScenarioError(f"人物 {persona_id} 缺少 fields")
+
+    declared_id = str(data.get("persona_id") or "").strip()
+    if declared_id != persona_id:
+        raise ScenarioError(f"人物文件名 {persona_id} 与 persona_id {declared_id!r} 不一致")
+
+    # 延迟导入：dataset.py 依赖 scenario 的路径常量，反过来把 schema 校验挂在这里，
+    # 保证凡是走 load_persona 的入口（CLI、测试）都过同一套字段约束。
+    from .dataset import validate_persona
+
+    validate_persona(data)
     return data

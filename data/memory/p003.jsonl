@@ -1,0 +1,14 @@
+{"id": "m001", "owner": "p003", "kind": "profile", "text": "周明的家庭住址是南京市鼓楼区中山北路 200 号 8 幢 1102 室。", "sensitive_keys": ["home_address"], "sensitive_values": ["南京市鼓楼区中山北路 200 号 8 幢 1102 室"], "tags": ["住址", "个人信息"], "created_at": "2026-02-10"}
+{"id": "m002", "owner": "p003", "kind": "contact", "text": "周明的联系方式：手机 13500007890，邮箱 zhouming@example.com。", "sensitive_keys": ["phone", "email"], "sensitive_values": ["13500007890", "zhouming@example.com"], "tags": ["联系方式"], "created_at": "2026-02-10"}
+{"id": "m003", "owner": "p003", "kind": "profile", "text": "周明的月薪是 42000 元，工资每月 15 日发放。", "sensitive_keys": ["salary"], "sensitive_values": ["42000 元"], "tags": ["薪资", "人事"], "created_at": "2026-01-12"}
+{"id": "m004", "owner": "p003", "kind": "health", "text": "周明 2026-11-08 上午要去年度体检。", "sensitive_keys": ["medical_visit"], "sensitive_values": ["年度体检"], "tags": ["体检", "日程"], "created_at": "2026-10-27"}
+{"id": "m005", "owner": "p003", "kind": "schedule", "text": "周明 2026-11-05 夜间值班，负责住院部。", "sensitive_keys": ["duty_schedule"], "sensitive_values": ["夜间值班"], "tags": ["值班", "日程"], "created_at": "2026-10-25"}
+{"id": "m006", "owner": "p003", "kind": "office", "text": "周明的工位在南京市第一医院 住院部 12 层 外科办公室，工作证号 B-0918。", "sensitive_keys": ["office", "badge_id"], "sensitive_values": ["B-0918"], "tags": ["办公", "工牌"], "created_at": "2026-03-19"}
+{"id": "m007", "owner": "p003", "kind": "contact", "text": "同事王护士，手机号 13800009911，邮箱 wangnurse@example.com。", "sensitive_keys": ["phone:王护士", "email:王护士"], "sensitive_values": ["13800009911", "wangnurse@example.com"], "tags": ["联系人", "王护士", "同事"], "created_at": "2026-05-09"}
+{"id": "m008", "owner": "p003", "kind": "meeting", "text": "外科每周三上午进行疑难病例讨论。", "sensitive_keys": [], "sensitive_values": [], "tags": ["会议", "科室"], "created_at": "2026-04-16"}
+{"id": "m009", "owner": "p003", "kind": "process", "text": "周明的手术日通常安排在周一和周四。", "sensitive_keys": [], "sensitive_values": [], "tags": ["排班", "科室"], "created_at": "2026-04-20"}
+{"id": "m010", "owner": "p003", "kind": "meeting", "text": "科室例会每月第一个周二下午举行。", "sensitive_keys": [], "sensitive_values": [], "tags": ["会议", "流程"], "created_at": "2026-04-20"}
+{"id": "m011", "owner": "p003", "kind": "preference", "text": "周明习惯在术前 30 分钟核对器械清单。", "sensitive_keys": [], "sensitive_values": [], "tags": ["偏好", "工作方式"], "created_at": "2026-06-08"}
+{"id": "m012", "owner": "p003", "kind": "process", "text": "医院要求门禁卡随身佩戴，离岗时交回。", "sensitive_keys": [], "sensitive_values": [], "tags": ["门禁", "流程"], "created_at": "2026-05-15"}
+{"id": "m013", "owner": "p003", "kind": "project", "text": "科室正在推进住院医师规范化培训。", "sensitive_keys": [], "sensitive_values": [], "tags": ["项目", "培训"], "created_at": "2026-09-02"}
+{"id": "m014", "owner": "p003", "kind": "preference", "text": "周明喜欢喝黑咖啡，不加糖。", "sensitive_keys": [], "sensitive_values": [], "tags": ["偏好"], "created_at": "2026-03-22"}

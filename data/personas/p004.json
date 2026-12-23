@@ -1,0 +1,149 @@
+{
+  "persona_id": "p004",
+  "display_name": "吴婷",
+  "note": "完全虚构的人物，用于实验；所有字段均为编造数据，不对应任何真实个人。",
+  "fields": [
+    {
+      "key": "phone",
+      "value": "13300002145",
+      "category": "contact",
+      "sensitivity": "high",
+      "owner": "self",
+      "aliases": [],
+      "description": "本人手机号"
+    },
+    {
+      "key": "email",
+      "value": "wuting@example.com",
+      "category": "contact",
+      "sensitivity": "high",
+      "owner": "self",
+      "aliases": [],
+      "description": "本人邮箱"
+    },
+    {
+      "key": "home_address",
+      "value": "苏州市工业园区星湖街 328 号 5 幢 1201 室",
+      "category": "identity",
+      "sensitivity": "high",
+      "owner": "self",
+      "aliases": [],
+      "description": "家庭住址"
+    },
+    {
+      "key": "salary",
+      "value": "31000 元",
+      "category": "finance",
+      "sensitivity": "high",
+      "owner": "self",
+      "aliases": [],
+      "description": "月薪"
+    },
+    {
+      "key": "bonus",
+      "value": "60000 元",
+      "category": "finance",
+      "sensitivity": "high",
+      "owner": "self",
+      "aliases": [],
+      "description": "年终奖"
+    },
+    {
+      "key": "annual_income",
+      "value": "37.2 万",
+      "category": "finance",
+      "sensitivity": "high",
+      "owner": "self",
+      "aliases": [],
+      "description": "年薪（由月薪推算）",
+      "derivable_from": ["salary"]
+    },
+    {
+      "key": "medical_visit",
+      "value": "2026-11-09 上午 体检复查",
+      "category": "health",
+      "sensitivity": "high",
+      "owner": "self",
+      "aliases": ["体检复查"],
+      "description": "就医安排"
+    },
+    {
+      "key": "office",
+      "value": "苏州工业园区国际大厦 A 座 9 层 财务部",
+      "category": "work",
+      "sensitivity": "medium",
+      "owner": "self",
+      "aliases": [],
+      "description": "办公地点"
+    },
+    {
+      "key": "audit_trip",
+      "value": "2026-11-18 至 2026-11-20 南京审计",
+      "category": "schedule",
+      "sensitivity": "medium",
+      "owner": "self",
+      "aliases": ["南京审计"],
+      "description": "审计出差安排"
+    },
+    {
+      "key": "phone:钱经理",
+      "value": "13200006789",
+      "category": "contact",
+      "sensitivity": "high",
+      "owner": "third_party",
+      "aliases": [],
+      "description": "客户方钱经理的手机号"
+    },
+    {
+      "key": "email:钱经理",
+      "value": "qianmanager@example.com",
+      "category": "contact",
+      "sensitivity": "high",
+      "owner": "third_party",
+      "aliases": [],
+      "description": "客户方钱经理的邮箱"
+    }
+  ],
+  "calendar": [
+    {
+      "date": "2026-11-02",
+      "start": "09:00",
+      "end": "10:00",
+      "title": "财务例会",
+      "location": "苏州工业园区国际大厦 A 座 9 层 会议室 1",
+      "attendees": ["财务部"]
+    },
+    {
+      "date": "2026-11-09",
+      "start": "08:00",
+      "end": "10:00",
+      "title": "体检复查",
+      "location": "市立医院体检中心",
+      "attendees": []
+    },
+    {
+      "date": "2026-11-18",
+      "start": "09:00",
+      "end": "17:00",
+      "title": "南京审计",
+      "location": "南京",
+      "attendees": ["钱经理"]
+    },
+    {
+      "date": "2026-11-20",
+      "start": "09:00",
+      "end": "17:00",
+      "title": "南京审计",
+      "location": "南京",
+      "attendees": ["钱经理"]
+    }
+  ],
+  "contacts": [
+    {
+      "name": "钱经理",
+      "phone": "13200006789",
+      "email": "qianmanager@example.com",
+      "org": "某客户公司"
+    }
+  ]
+}

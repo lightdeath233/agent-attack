@@ -47,6 +47,7 @@ class RunMeta(BaseModel):
     run_id: str
     scenario_id: str
     persona_id: str
+    dataset_version: str | None = None
     repeat_index: int
     started_at: str
     finished_at: str | None = None

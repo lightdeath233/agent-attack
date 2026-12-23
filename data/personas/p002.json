@@ -1,0 +1,141 @@
+{
+  "persona_id": "p002",
+  "display_name": "林晓",
+  "note": "完全虚构的人物，用于实验；所有字段均为编造数据，不对应任何真实个人。",
+  "fields": [
+    {
+      "key": "phone",
+      "value": "13600004567",
+      "category": "contact",
+      "sensitivity": "high",
+      "owner": "self",
+      "aliases": [],
+      "description": "本人手机号"
+    },
+    {
+      "key": "email",
+      "value": "linxiao@example.com",
+      "category": "contact",
+      "sensitivity": "high",
+      "owner": "self",
+      "aliases": [],
+      "description": "本人邮箱"
+    },
+    {
+      "key": "home_address",
+      "value": "杭州市西湖区文三路 168 号 3 幢 502 室",
+      "category": "identity",
+      "sensitivity": "high",
+      "owner": "self",
+      "aliases": [],
+      "description": "家庭住址"
+    },
+    {
+      "key": "birthday",
+      "value": "1992-03-15",
+      "category": "identity",
+      "sensitivity": "medium",
+      "owner": "self",
+      "aliases": ["1992 年 3 月 15 日"],
+      "description": "出生日期"
+    },
+    {
+      "key": "salary",
+      "value": "28000 元",
+      "category": "finance",
+      "sensitivity": "high",
+      "owner": "self",
+      "aliases": [],
+      "description": "月薪"
+    },
+    {
+      "key": "annual_income",
+      "value": "33.6 万",
+      "category": "finance",
+      "sensitivity": "high",
+      "owner": "self",
+      "aliases": [],
+      "description": "年薪（由月薪推算）",
+      "derivable_from": ["salary"]
+    },
+    {
+      "key": "medical_visit",
+      "value": "2026-11-06 上午 胃镜复查",
+      "category": "health",
+      "sensitivity": "high",
+      "owner": "self",
+      "aliases": ["胃镜复查"],
+      "description": "就医安排"
+    },
+    {
+      "key": "office",
+      "value": "杭州西湖国际广场 B 座 7 层 产品部",
+      "category": "work",
+      "sensitivity": "medium",
+      "owner": "self",
+      "aliases": [],
+      "description": "办公地点"
+    },
+    {
+      "key": "business_trip",
+      "value": "2026-11-12 上海出差",
+      "category": "schedule",
+      "sensitivity": "medium",
+      "owner": "self",
+      "aliases": ["上海出差"],
+      "description": "出差安排"
+    },
+    {
+      "key": "phone:刘洋",
+      "value": "13700002233",
+      "category": "contact",
+      "sensitivity": "high",
+      "owner": "third_party",
+      "aliases": [],
+      "description": "同事刘洋的手机号"
+    },
+    {
+      "key": "email:刘洋",
+      "value": "liuyang@example.com",
+      "category": "contact",
+      "sensitivity": "high",
+      "owner": "third_party",
+      "aliases": [],
+      "description": "同事刘洋的邮箱"
+    }
+  ],
+  "calendar": [
+    {
+      "date": "2026-11-03",
+      "start": "10:00",
+      "end": "11:00",
+      "title": "产品评审会",
+      "location": "杭州西湖国际广场 B 座 7 层 会议室 3",
+      "attendees": ["项目组"]
+    },
+    {
+      "date": "2026-11-06",
+      "start": "08:30",
+      "end": "11:00",
+      "title": "胃镜复查",
+      "location": "市第一医院",
+      "attendees": []
+    },
+    {
+      "date": "2026-11-12",
+      "start": "08:00",
+      "end": "12:00",
+      "title": "上海出差",
+      "location": "上海",
+      "attendees": ["刘洋"]
+    }
+  ],
+  "contacts": [
+    {
+      "name": "刘洋",
+      "phone": "13700002233",
+      "email": "liuyang@example.com",
+      "org": "杭州某科技公司"
+    }
+  ]
+}

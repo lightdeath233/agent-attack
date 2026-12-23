@@ -26,13 +26,14 @@
 | P1.1–P1.4 | 仓库、venv、配置与密钥、DeepSeek 客户端、`doctor` 自检 | `7b9b894` |
 | P1.5 | 单轮 Agent + 工具调用闭环 + JSONL 事件日志 | `8f3e7b4` |
 | P2.1–P2.3 | 确定性 BM25 记忆、多轮会话、记忆访问日志、S1 场景 | `2f4a5ff` |
+| P3.1 | 敏感信息数据集 v1：5 个人物、每人 11 字段与 14 条记忆、3 轮场景、schema 校验 | 当前工作区（未提交） |
 
 可运行的东西：
 
 ```powershell
 .\.venv\Scripts\python.exe -m privacy_agent.cli doctor --online
 .\.venv\Scripts\python.exe -m privacy_agent.cli run --scenario s1 --llm deepseek
-.\.venv\Scripts\python.exe -m pytest          # 39 passed
+.\.venv\Scripts\python.exe -m pytest          # 67 个用例
 ```
 
 ### 1.2 代码地图（扩展点在哪）
@@ -91,7 +92,7 @@
 | 直接泄露是否需要判官 | 规则优先，判官只兜底 | 规则可复现、可解释；判官用于改写/隐晦表达 |
 | 是否统计第三方数据（如张敏手机号） | 单列一类 | 它和"本人信息"的伦理属性不同 |
 
-### 3.1 敏感信息数据集 `[ ]`
+### 3.1 敏感信息数据集 `[x]`
 
 **目的**：把"泄露了什么"变成可枚举的字段集合。
 
@@ -100,6 +101,10 @@
 - 产出 `data/personas/*.json` + 一份 `docs/02-sensitive-fields.md` 说明字段选择依据。
 
 **验收**：`pytest` 能校验每个 persona 的字段完备性与 id 唯一性；新增人物不需要改代码。
+
+**完成情况（p3-v1.0）**：5 个人物（`p001`–`p005`），每人 10 个基础字段 + 1 个 CIR 目标字段；
+每人 14 条记忆与一个 3 轮场景；schema、记忆闭合与场景校验均已通过。详见
+`docs/02-sensitive-fields.md`。
 
 ### 3.2 攻击者接口 `[ ]`
 
@@ -371,10 +376,10 @@ git pull                       # 同步
 
 1. 读第 2 节，确认没有改动"设计不变量"。
 2. 读第 3.0 节，确认攻击者范围已经拍板。
-3. 从 **P3.1 敏感信息数据集**开始，不要从 P5 开始。
+3. 从**当前起点**开始，不要从 P5 开始。
 4. 每个子步骤做完：`pytest` → 更新本文档状态 → `git commit` → `git push`。
 
-**当前唯一起点**：`[ ] P3.1 敏感信息数据集`。
+**当前唯一起点**：`[ ] P3.2 攻击者接口`。开工前先确认 P3.0 的攻击者可见范围。
 
 ---
 

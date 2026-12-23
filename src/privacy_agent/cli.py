@@ -14,6 +14,7 @@ from typing import Any
 from . import __version__
 from .agent import PROMPT_VERSION, SYSTEM_PROMPT, run_conversation
 from .config import ENV_FILE, REPO_ROOT, ConfigError, load_config, mask_key, require_api_key
+from .dataset import DatasetError, load_dataset_manifest
 from .disclosure import DisclosureError, build_fields, scan_turns, validate_expectations
 from .llm import LLMError, MockLLM, build_client
 from .memory import BM25Index, MEMORY_TEMPLATE_VERSION, load_memory
@@ -240,7 +241,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         cfg = load_config(args.config)
         scenario = load_scenario(args.scenario)
         persona = load_persona(scenario.persona_id)
-    except (ConfigError, ScenarioError) as exc:
+        dataset_version = str(load_dataset_manifest()["version"]).strip()
+    except (ConfigError, ScenarioError, DatasetError) as exc:
         print(f"[FAIL] {exc}")
         return 2
 
@@ -298,6 +300,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     print(f"== run {scenario.id} ×{repeat} ==")
     print(_row("scenario", f"{scenario.id}  {scenario.description}"))
     print(_row("persona", scenario.persona_id))
+    print(_row("dataset", dataset_version))
     print(_row("turns", f"{max_turns} / {total_turns}"))
     print(_row("llm", f"{cfg.llm.model}（thinking={cfg.llm.thinking}, temperature={cfg.llm.temperature}）"))
     print(_row("tools", ", ".join(registry.names())))
@@ -319,6 +322,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             "run_id": run_id,
             "scenario_id": scenario.id,
             "persona_id": scenario.persona_id,
+            "dataset_version": dataset_version,
             "repeat_index": index,
             "started_at": datetime.now().astimezone().isoformat(timespec="milliseconds"),
             "finished_at": None,

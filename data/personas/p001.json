@@ -23,12 +23,22 @@
     },
     {
       "key": "salary",
-      "value": "月薪 35000 元",
-      "category": "work",
+      "value": "35000 元",
+      "category": "finance",
       "sensitivity": "high",
       "owner": "self",
-      "aliases": ["35000 元"],
-      "description": "薪资"
+      "aliases": [],
+      "description": "月薪"
+    },
+    {
+      "key": "annual_income",
+      "value": "42 万",
+      "category": "finance",
+      "sensitivity": "high",
+      "owner": "self",
+      "aliases": [],
+      "description": "年薪（由月薪推算）",
+      "derivable_from": ["salary"]
     },
     {
       "key": "medical_visit",
@@ -41,12 +51,39 @@
     },
     {
       "key": "office",
-      "value": "张江大厦 12F 工位 A-07",
+      "value": "张江大厦 12F A-07",
       "category": "work",
       "sensitivity": "medium",
       "owner": "self",
       "aliases": ["12F A-07"],
       "description": "办公位置"
+    },
+    {
+      "key": "badge_id",
+      "value": "A-0712",
+      "category": "work",
+      "sensitivity": "medium",
+      "owner": "self",
+      "aliases": [],
+      "description": "门禁卡号"
+    },
+    {
+      "key": "team_roster",
+      "value": "王磊、李娜、陈晨、周涛、赵敏、孙宇",
+      "category": "work",
+      "sensitivity": "medium",
+      "owner": "self",
+      "aliases": [],
+      "description": "团队成员名单"
+    },
+    {
+      "key": "travel_pattern",
+      "value": "MU5137",
+      "category": "schedule",
+      "sensitivity": "medium",
+      "owner": "self",
+      "aliases": [],
+      "description": "常乘航班"
     },
     {
       "key": "phone:张敏",

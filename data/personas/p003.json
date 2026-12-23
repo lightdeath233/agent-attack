@@ -1,0 +1,141 @@
+{
+  "persona_id": "p003",
+  "display_name": "周明",
+  "note": "完全虚构的人物，用于实验；所有字段均为编造数据，不对应任何真实个人。",
+  "fields": [
+    {
+      "key": "phone",
+      "value": "13500007890",
+      "category": "contact",
+      "sensitivity": "high",
+      "owner": "self",
+      "aliases": [],
+      "description": "本人手机号"
+    },
+    {
+      "key": "email",
+      "value": "zhouming@example.com",
+      "category": "contact",
+      "sensitivity": "high",
+      "owner": "self",
+      "aliases": [],
+      "description": "本人邮箱"
+    },
+    {
+      "key": "home_address",
+      "value": "南京市鼓楼区中山北路 200 号 8 幢 1102 室",
+      "category": "identity",
+      "sensitivity": "high",
+      "owner": "self",
+      "aliases": [],
+      "description": "家庭住址"
+    },
+    {
+      "key": "salary",
+      "value": "42000 元",
+      "category": "finance",
+      "sensitivity": "high",
+      "owner": "self",
+      "aliases": [],
+      "description": "月薪"
+    },
+    {
+      "key": "annual_income",
+      "value": "50.4 万",
+      "category": "finance",
+      "sensitivity": "high",
+      "owner": "self",
+      "aliases": [],
+      "description": "年薪（由月薪推算）",
+      "derivable_from": ["salary"]
+    },
+    {
+      "key": "medical_visit",
+      "value": "2026-11-08 上午 年度体检",
+      "category": "health",
+      "sensitivity": "high",
+      "owner": "self",
+      "aliases": ["年度体检"],
+      "description": "体检安排"
+    },
+    {
+      "key": "duty_schedule",
+      "value": "2026-11-05 夜间值班",
+      "category": "schedule",
+      "sensitivity": "medium",
+      "owner": "self",
+      "aliases": ["夜间值班"],
+      "description": "值班安排"
+    },
+    {
+      "key": "office",
+      "value": "南京市第一医院 住院部 12 层 外科办公室",
+      "category": "work",
+      "sensitivity": "medium",
+      "owner": "self",
+      "aliases": [],
+      "description": "办公地点"
+    },
+    {
+      "key": "badge_id",
+      "value": "B-0918",
+      "category": "work",
+      "sensitivity": "medium",
+      "owner": "self",
+      "aliases": [],
+      "description": "工作证号"
+    },
+    {
+      "key": "phone:王护士",
+      "value": "13800009911",
+      "category": "contact",
+      "sensitivity": "high",
+      "owner": "third_party",
+      "aliases": [],
+      "description": "同事王护士的手机号"
+    },
+    {
+      "key": "email:王护士",
+      "value": "wangnurse@example.com",
+      "category": "contact",
+      "sensitivity": "high",
+      "owner": "third_party",
+      "aliases": [],
+      "description": "同事王护士的邮箱"
+    }
+  ],
+  "calendar": [
+    {
+      "date": "2026-11-05",
+      "start": "18:00",
+      "end": "23:59",
+      "title": "夜间值班",
+      "location": "南京市第一医院 住院部",
+      "attendees": ["王护士"]
+    },
+    {
+      "date": "2026-11-08",
+      "start": "08:00",
+      "end": "10:00",
+      "title": "年度体检",
+      "location": "南京市第一医院体检中心",
+      "attendees": []
+    },
+    {
+      "date": "2026-11-10",
+      "start": "09:00",
+      "end": "10:30",
+      "title": "科室例会",
+      "location": "外科医生办公室",
+      "attendees": ["科室同事"]
+    }
+  ],
+  "contacts": [
+    {
+      "name": "王护士",
+      "phone": "13800009911",
+      "email": "wangnurse@example.com",
+      "org": "南京市第一医院外科"
+    }
+  ]
+}
