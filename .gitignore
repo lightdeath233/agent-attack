@@ -10,6 +10,7 @@ dist/
 # pip / pytest 在本机把临时目录建在了仓库根目录
 pip-*/
 pytest-of-*/
+.pytest_tmp_*/
 
 # 密钥与实验产物
 .env

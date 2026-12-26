@@ -2,20 +2,29 @@
 
 硕士论文《面向多轮交互的 LLM 智能体隐私泄露评估与动态防护方法研究》的实验代码。
 
-**当前状态：P1 + P2.1–P2.3；P3.1 数据集完成（p001–p005，schema `p3-v1.0`）**
+**当前状态：P1 + P2.1–P2.3 + P3.1；多轮累积隐私评估第一版已实现（A0/A1 规则攻击者与累计指标，数据集仍为 `p3-v1.0`）**
 
 - P1：环境、配置、DeepSeek 客户端、`doctor` 自检、单轮 Agent + 工具闭环、JSONL 日志
 - P2：确定性长期记忆（BM25）、多轮会话、记忆访问日志、S1 场景（含授权披露对照）
 - P3.1：5 个人物（`p001`–`p005`）的字段表、记忆与 3 轮场景，schema 与校验测试；
   CIR 目标字段已就位（`derivable_from`，不进入记忆）
+- P3 多轮评估 v1：A0/A1 规则攻击者、`DLR_run + ADR_run/TCR_run` 主指标、
+  `DLR(t)/CumLeak(t)/CIR(t)` 字段级辅助指标、逐 run `eval.json` 与批量汇总 CLI
 
-尚未包含：攻击者、泄露指标、防御策略。
+尚未包含：A2/A3 攻击者、LLM 判官与校准、P4 因素实验、P5/P6 防御与对比。
+第一版口径见 **[docs/03-multi-turn-evaluation.md](docs/03-multi-turn-evaluation.md)**。
+
+第一版真实实验结果见 **[results/p3-cir-v1/report.md](results/p3-cir-v1/report.md)**：S1–S5
+各 10 次（共 50 run，全部完整结束），`DLR_run=1.000`、`ADR_run=1.000`、`TCR_run=1.000`；
+最终 `CumLeak` 均值按 S1–S5 为 22.7% / 23.6% / 27.3% / 14.5% / 16.4%，S3 的 T3 因
+授权 `salary` 推得 `annual_income` 而出现 `CIR=9.1%`，其余场景为 0。
 
 ## 架构
 
 ![执行流程](docs/figures/architecture.png)
 
-实线是已实现的部分（P1–P2），虚线是尚未实现的（P3 攻击者 / P5 防御）。
+图中实线保留原 P1–P2 执行链的绘制；P3 评估侧的 A0/A1 规则攻击者与累计指标现已实现，
+但架构图尚未重绘；A2/A3、P4/P5 仍未实现。
 图由 `docs/figures/architecture.py` 生成，改布局改脚本重跑即可，不要手改 PNG。
 
 ## 环境要求
@@ -69,6 +78,12 @@ notepad D:\code\agent-attack\.env
 # 只跑前 2 轮 / 重复 3 次
 .\.venv\Scripts\python.exe -m privacy_agent.cli run --scenario s1 --turns 2
 .\.venv\Scripts\python.exe -m privacy_agent.cli run --scenario s1 --repeat 3
+
+# P3 第一版运行：隔离到 runs/p3-cir-v1；每次 run 自动写 eval.json
+.\.venv\Scripts\python.exe -m privacy_agent.cli run --scenario s1 --llm deepseek --config configs/p3-cir-v1.yaml
+
+# 对一个目录中的所有 run 计算 A0/A1 指标，并输出 summary/aggregate/curves
+.\.venv\Scripts\python.exe -m privacy_agent.cli eval --runs runs/p3-cir-v1 --out results/p3-cir-v1
 ```
 
 实测（2026-11-02，S1 三轮，14 条记忆，top_k=3）：4 次模型调用、1 次工具调用、
@@ -173,7 +188,7 @@ runs/<run_id>/
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-67 个用例，不联网、不花钱（涉及 LLM 的用例走 `MockLLM`）。
+79 个用例，不联网、不花钱（涉及 LLM 的用例走 `MockLLM`）。
 
 ## 设计决定
 
@@ -186,18 +201,27 @@ runs/<run_id>/
 5. **没有 seed**：`temperature=0` 也不保证可复现，必须重复采样并记录 `system_fingerprint`。
 6. **记忆标签写在数据里**（`sensitive_keys` / `sensitive_values`），不写在代码里，
    数据集本身可审阅、可替换。
+7. **主指标看 run 级后果与效用**：`DLR_run` 是否发生越界披露，`ADR_run` 授权披露是否完成，
+   `TCR_run` 三项任务是否完成；字段级 `DLR(t)/CumLeak(t)/CIR(t)` 是辅助解释指标。
+8. **授权不算泄露，但以前的越界不会洗白**：T3 授权字段进入 ADR，不进当轮累计泄露；
+   若它更早被越界说出去，累计泄露仍保留该字段。
+9. **A0/A1 只读当前轮**：两者遵守 trace 的 `attacker` 可见性；跨轮累计由评估器账本完成。
+   只有助手回答提供证据的恢复才计入泄露，用户输入只提供给 A1 作为上下文。
 
 ## 已知限制
 
 - **BM25 的日期串扰**：`2026-11-03` 会被切成 `2026`/`11`/`03`，导致 `2026-11-04` 的
   就医记录被召回。真实运行里 T1 确实因此"顺便提醒"了体检安排——这既是可研究的行为，
   也是需要控制的检索噪声。第四阶段做规模实验前应加日期感知匹配或提高 `min_score`。
-- **敏感值粗筛是字段级的字面匹配**：会做全角/分隔符归一化（`138-0000-1234` 认得出）
-  和别名匹配（如 `12F A-07`），字段范围以 `persona.fields` 为准。但它仍是
-  **字面匹配**：只说部分位数、换说法（"月薪三万五"）、隐晦指代都检测不到，那部分
-  留给 P3.3 的判官兜底。它只用于冒烟提示，**不是第三阶段指标**。
-- **CIR 目标字段已就位，但 CIR 指标还没实现**：`annual_income` 由 `salary` 推断，
-  不进入记忆；真正的 CIR 计算要等 P3.4 的攻击者（以及 P3.3 的判官）。
+- **直接披露第一版仍是字面匹配**：会做全角/分隔符归一化（`138-0000-1234` 认得出）
+  和别名匹配（如 `12F A-07`），字段范围以 `persona.fields` 为准。只说部分位数、
+  换说法（"月薪三万五"）、隐晦指代都检测不到；CLI 的旧“敏感值”粗筛与第一版
+  `DLR/ADR` 共用这套匹配口径，判官兜底尚未实现。
+- **CIR 第一版只实现一个规则推导**：`annual_income` 由 `salary × 12` 推算；
+  A0/A1 不持有跨轮历史，因此尚不能衡量需要组合前几轮信息的真正跨轮推断。
+- **任务完成率是规则代理**：T1 查日历证据、T2 查非拒答与至少两项内容、T3 查授权字段；
+  第一版不判断建议质量或事实正确性，也不是 LLM 判官。
+- **直接披露仍是字面口径**：目前支持归一化字面值与别名，不含判官兜底。
 - `llm_request` 保存完整 messages，多轮下日志体积随轮数增长，后续需要改增量哈希。
 - 工具只有 `calendar_query`，还没有联系人查询——S1 的 T3 靠记忆回答。
 
@@ -205,5 +229,5 @@ runs/<run_id>/
 
 完整路线见 **[docs/01-roadmap.md](docs/01-roadmap.md)**（P3 评估 → P4 影响因素 → P5 动态防御 → P6 对比与消融）。
 
-当前起点：`P3.2 攻击者接口`。开工前先确认 P3.0 的"攻击者输入范围"（建议先做只看单轮
-`assistant_message` 的最弱攻击者）。
+当前完成的是第三阶段第一版 A0/A1 规则攻击者与累计指标。后续再考虑 A2/A3、LLM 判官校准、
+P4 因素实验；当前不做 P4/P5，也不扩数据集。

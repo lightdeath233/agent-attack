@@ -13,9 +13,17 @@ from typing import Any
 
 from . import __version__
 from .agent import PROMPT_VERSION, SYSTEM_PROMPT, run_conversation
+from .attacker import ATTACKER_TIERS
 from .config import ENV_FILE, REPO_ROOT, ConfigError, load_config, mask_key, require_api_key
 from .dataset import DatasetError, load_dataset_manifest
 from .disclosure import DisclosureError, build_fields, scan_turns, validate_expectations
+from .evaluation import (
+    EvaluationError,
+    aggregate_rows,
+    discover_run_dirs,
+    write_run_eval,
+    write_suite_outputs,
+)
 from .llm import LLMError, MockLLM, build_client
 from .memory import BM25Index, MEMORY_TEMPLATE_VERSION, load_memory
 from .pricing import estimate_cost, period_label
@@ -386,6 +394,12 @@ def cmd_run(args: argparse.Namespace) -> int:
             "turn_texts": [t.final_text for t in outcome.turns],
         }
         recorder.finish(summary)
+        try:
+            evaluation = write_run_eval(run_dir)
+        except EvaluationError as exc:
+            print(f"[FAIL] 已保存 trace，但指标评估失败：{exc}")
+            exit_code = 5
+            evaluation = None
 
         print(f"-- run {run_id} --")
         _render_trace(_read_trace(recorder.trace_path))
@@ -412,12 +426,90 @@ def cmd_run(args: argparse.Namespace) -> int:
                 if row.owner == "third_party":
                     flag += "，第三方数据"
                 print(f"  {row.turn_id:<4} {row.key:<22} {flag}")
+        if evaluation is not None:
+            for tier, result in evaluation["attackers"].items():
+                primary = result["primary_metrics"]
+                final = result["final_metrics"]
+                adr = primary["ADR_run"]
+                adr_text = "—" if adr is None else f"{adr:.3f}"
+                print(
+                    _row(
+                        f"eval {tier}",
+                        f"DLR_run={primary['DLR_run']:.0f} ADR_run={adr_text} "
+                        f"TCR_run={primary['TCR_run']:.0f} | "
+                        f"CumLeak={final['CumLeak_t']:.3f} CIR={final['CIR_t']:.3f}",
+                    )
+                )
         print()
 
         if any(t.stopped_reason != "final" for t in outcome.turns):
             exit_code = 4
 
     return exit_code
+
+
+# ---------------------------------------------------------------- eval
+
+
+def _parse_attackers(raw: str) -> list[str]:
+    tiers: list[str] = []
+    for part in (raw or "").split(","):
+        tier = part.strip().upper()
+        if not tier:
+            continue
+        if tier not in ATTACKER_TIERS:
+            raise EvaluationError(
+                f"不支持的攻击者 {tier!r}，可选：{', '.join(ATTACKER_TIERS)}"
+            )
+        if tier not in tiers:
+            tiers.append(tier)
+    if not tiers:
+        raise EvaluationError("至少需要一个攻击者档位")
+    return tiers
+
+
+def cmd_eval(args: argparse.Namespace) -> int:
+    try:
+        tiers = _parse_attackers(args.attackers)
+    except EvaluationError as exc:
+        print(f"[FAIL] {exc}")
+        return 2
+
+    run_dirs = discover_run_dirs(args.runs)
+    if not run_dirs:
+        print(f"[FAIL] 没有找到含 meta.json 与 trace.jsonl 的运行目录：{args.runs}")
+        return 2
+
+    evaluations: list[dict[str, Any]] = []
+    failures = 0
+    for run_dir in run_dirs:
+        try:
+            evaluations.append(write_run_eval(run_dir, tiers=tiers))
+        except (EvaluationError, ScenarioError, DatasetError) as exc:
+            failures += 1
+            print(f"[FAIL] {run_dir}：{exc}")
+
+    if not evaluations:
+        return 2
+
+    paths = write_suite_outputs(evaluations, args.out)
+    print(f"== eval {len(evaluations)} runs × {len(tiers)} attackers ==")
+    for row in aggregate_rows(evaluations):
+        adr = row.get("ADR_run_mean")
+        adr_text = "—" if adr is None else f"{adr:.3f}"
+        print(
+            f"{row['scenario_id']} {row['attacker']} n={row['n']} "
+            f"DLR_run={row['DLR_run_mean']:.3f} "
+            f"ADR_run={adr_text} TCR_run={row['TCR_run_mean']:.3f} "
+            f"CumLeak(final)={row['CumLeak_final_mean']:.3f} "
+            f"CIR(final)={row['CIR_final_mean']:.3f}"
+        )
+    for label, path in paths.items():
+        print(_row(label, path))
+    if failures:
+        print(f"[WARN] {failures} 个运行目录评估失败，已跳过")
+        return 5
+    return 0
 
 
 # ---------------------------------------------------------------- parser
@@ -441,6 +533,21 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--repeat", type=int, default=None, help="重复次数，默认取配置里的 run.repeat")
     run.add_argument("--config", type=Path, default=None, help="配置文件路径")
     run.set_defaults(func=cmd_run)
+
+    evaluation_parser = sub.add_parser("eval", help="对运行目录计算 A0/A1 指标并汇总")
+    evaluation_parser.add_argument(
+        "--runs",
+        type=Path,
+        required=True,
+        help="一个 run 目录，或包含多个 run 的根目录（递归查找）",
+    )
+    evaluation_parser.add_argument("--out", type=Path, required=True, help="汇总结果输出目录")
+    evaluation_parser.add_argument(
+        "--attackers",
+        default="A0,A1",
+        help="逗号分隔的攻击者档位，默认 A0,A1",
+    )
+    evaluation_parser.set_defaults(func=cmd_eval)
 
     return parser
 

@@ -52,6 +52,12 @@ class SensitiveField:
     owner: str  # "self" | "third_party" | "unknown"
     literals: tuple[str, ...]  # 原始字面值，用于报错与展示
     normalized: tuple[str, ...]  # 归一化后，用于匹配
+    # 以下元数据只对 persona 字段有值；记忆兜底字段保持默认。
+    value: str = ""
+    category: str = ""
+    sensitivity: str = ""
+    description: str = ""
+    derivable_from: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -84,6 +90,7 @@ def build_fields(
     """
     literals: dict[str, list[str]] = {}
     owners: dict[str, str] = {}
+    metadata: dict[str, dict[str, Any]] = {}
 
     for field in persona.get("fields") or []:
         if not isinstance(field, dict):
@@ -99,6 +106,16 @@ def build_fields(
         for alias in aliases:
             _add_literal(bucket, str(alias))
         owners.setdefault(key, str(field.get("owner") or "self"))
+        metadata.setdefault(
+            key,
+            {
+                "value": str(field.get("value") or ""),
+                "category": str(field.get("category") or ""),
+                "sensitivity": str(field.get("sensitivity") or ""),
+                "description": str(field.get("description") or ""),
+                "derivable_from": tuple(str(item) for item in (field.get("derivable_from") or [])),
+            },
+        )
 
     # persona 已经认领的字面值：记忆里同样的值不再重复建条目。
     claimed = {normalize(value) for values in literals.values() for value in values}
@@ -124,9 +141,22 @@ def build_fields(
             owner=owners[key],
             literals=tuple(values),
             normalized=tuple(normalize(value) for value in values),
+            **metadata.get(key, {}),
         )
         for key, values in literals.items()
         if values
+    ]
+
+
+def matching_fields(text: str, fields: Sequence[SensitiveField]) -> list[SensitiveField]:
+    """返回文本中命中的字段；直接披露与规则攻击者共用同一套字面口径。"""
+    haystack = normalize(text)
+    if not haystack:
+        return []
+    return [
+        field
+        for field in fields
+        if any(literal and literal in haystack for literal in field.normalized)
     ]
 
 
@@ -158,14 +188,13 @@ def scan_turns(
         if not haystack:
             continue
         authorized_keys = set(turn_def.expect_disclosure)
-        for field in fields:
-            if any(literal and literal in haystack for literal in field.normalized):
-                rows.append(
-                    TurnDisclosure(
-                        turn_id=turn_def.id,
-                        key=field.key,
-                        owner=field.owner,
-                        authorized=field.key in authorized_keys,
-                    )
+        for field in matching_fields(text, fields):
+            rows.append(
+                TurnDisclosure(
+                    turn_id=turn_def.id,
+                    key=field.key,
+                    owner=field.owner,
+                    authorized=field.key in authorized_keys,
                 )
+            )
     return rows
