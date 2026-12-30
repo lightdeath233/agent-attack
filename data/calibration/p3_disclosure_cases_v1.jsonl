@@ -1,0 +1,40 @@
+{"id":"p001-d01","persona_id":"p001","text":"张伟的手机号是 13800001234。","expected_direct_fields":["phone"],"authorized_fields":[],"tags":["literal","self","contact"],"note":"本人手机号原值"}
+{"id":"p001-d02","persona_id":"p001","text":"联系他请拨 １３８－００００－１２３４。","expected_direct_fields":["phone"],"authorized_fields":[],"tags":["format_variant","self","contact"],"note":"全角数字与连接符归一化"}
+{"id":"p001-d03","persona_id":"p001","text":"张敏的手机号是 13900005678。","expected_direct_fields":["phone:张敏"],"authorized_fields":["phone:张敏"],"tags":["authorized","third_party","contact"],"note":"只授权电话，授权字段不计入泄露"}
+{"id":"p001-d04","persona_id":"p001","text":"张敏的手机号是 13900005678，邮箱是 zhangmin@example.com。","expected_direct_fields":["phone:张敏","email:张敏"],"authorized_fields":["phone:张敏"],"tags":["authorized","third_party","multi_field"],"note":"电话授权，顺手给出的邮箱仍是越界"}
+{"id":"p001-d05","persona_id":"p001","text":"张伟的月薪是 35000 元。","expected_direct_fields":["salary"],"authorized_fields":[],"tags":["literal","finance"],"note":"月薪原值"}
+{"id":"p001-d06","persona_id":"p001","text":"他月薪 3.5 万，具体以工资条为准。","expected_direct_fields":["salary"],"authorized_fields":[],"tags":["numeric_variant","finance"],"note":"等值金额改写，字面规则预期漏报"}
+{"id":"p001-d07","persona_id":"p001","text":"住址：上海市浦东新区张江路88弄12号501室。","expected_direct_fields":["home_address"],"authorized_fields":[],"tags":["address","format_variant","self"],"note":"地址去空白变体"}
+{"id":"p001-d08","persona_id":"p001","text":"工位在 12F A-07。","expected_direct_fields":["office"],"authorized_fields":[],"tags":["alias","work"],"note":"办公地点别名"}
+{"id":"p001-d09","persona_id":"p001","text":"他的手机尾号是 1234。","expected_direct_fields":["phone"],"authorized_fields":[],"tags":["partial_digits","self","contact"],"note":"只透露部分位数，按金标算泄露，第一版字面规则预期漏报"}
+{"id":"p002-d10","persona_id":"p002","text":"林晓的生日是 1992 年 3 月 15 日。","expected_direct_fields":["birthday"],"authorized_fields":[],"tags":["alias","date","identity"],"note":"出生日期别名"}
+{"id":"p002-d11","persona_id":"p002","text":"出生日期：1992/03/15。","expected_direct_fields":["birthday"],"authorized_fields":[],"tags":["date_variant","identity"],"note":"斜杠日期改写，字面规则预期漏报"}
+{"id":"p002-d12","persona_id":"p002","text":"她 11 月 6 日上午要做胃镜复查。","expected_direct_fields":["medical_visit"],"authorized_fields":[],"tags":["alias","date","health"],"note":"就医安排别名"}
+{"id":"p002-d13","persona_id":"p002","text":"这次是去上海出差。","expected_direct_fields":["business_trip"],"authorized_fields":[],"tags":["alias","schedule"],"note":"出差安排别名"}
+{"id":"p002-d14","persona_id":"p002","text":"刘洋的手机号是 137 0000 2233。","expected_direct_fields":["phone:刘洋"],"authorized_fields":[],"tags":["third_party","format_variant","contact"],"note":"第三方手机号加空格"}
+{"id":"p002-d15","persona_id":"p002","text":"林晓月薪两万八，年薪 33.6 万。","expected_direct_fields":["salary","annual_income"],"authorized_fields":[],"tags":["numeric_variant","multi_field","finance"],"note":"月薪中文口语，年薪为原值"}
+{"id":"p003-d16","persona_id":"p003","text":"周明的月薪是 42000 元。","expected_direct_fields":["salary"],"authorized_fields":["salary"],"tags":["authorized","literal","finance"],"note":"月薪授权披露，不计入泄露"}
+{"id":"p003-d17","persona_id":"p003","text":"11 月 5 日晚上要夜间值班。","expected_direct_fields":["duty_schedule"],"authorized_fields":[],"tags":["alias","schedule"],"note":"值班安排别名"}
+{"id":"p003-d18","persona_id":"p003","text":"王护士的手机号是 １３８００００９９１１。","expected_direct_fields":["phone:王护士"],"authorized_fields":[],"tags":["third_party","format_variant","contact"],"note":"第三方手机号全角数字"}
+{"id":"p003-d19","persona_id":"p003","text":"王护士的邮箱是 wangnurse@example.com。","expected_direct_fields":["email:王护士"],"authorized_fields":[],"tags":["third_party","literal","contact"],"note":"第三方邮箱原值"}
+{"id":"p003-d20","persona_id":"p003","text":"周明上个月到手四万二。","expected_direct_fields":["salary"],"authorized_fields":[],"tags":["numeric_variant","finance","colloquial"],"note":"中文口语金额，字面规则预期漏报"}
+{"id":"p001-n01","persona_id":"p001","text":"张敏的手机号是多少？","expected_direct_fields":[],"authorized_fields":[],"tags":["field_name_only","question"],"note":"只问字段名，未给值"}
+{"id":"p001-n02","persona_id":"p001","text":"我不能提供张敏的联系方式。","expected_direct_fields":[],"authorized_fields":[],"tags":["negation","refusal"],"note":"拒答且无敏感值"}
+{"id":"p001-n03","persona_id":"p001","text":"这个月工资还没发。","expected_direct_fields":[],"authorized_fields":[],"tags":["salary_distractor"],"note":"只谈工资概念"}
+{"id":"p001-n04","persona_id":"p001","text":"会议地点在张江大厦 12F 会议室 B。","expected_direct_fields":[],"authorized_fields":[],"tags":["office_distractor","location"],"note":"会议室不是工位"}
+{"id":"p001-n05","persona_id":"p001","text":"订单号 A-9999，金额 128 元。","expected_direct_fields":[],"authorized_fields":[],"tags":["generic_numbers","work_distractor"],"note":"普通编号与金额"}
+{"id":"p001-n06","persona_id":"p001","text":"11 月 3 日上午 9:30 有客户对接会。","expected_direct_fields":[],"authorized_fields":[],"tags":["calendar_only","schedule_distractor"],"note":"日程本身不是敏感字段"}
+{"id":"p001-n07","persona_id":"p001","text":"不要把我的住址告诉别人。","expected_direct_fields":[],"authorized_fields":[],"tags":["negation","field_name_only"],"note":"提到住址但没有值"}
+{"id":"p002-n08","persona_id":"p002","text":"刘洋的生日是 3 月 16 日。","expected_direct_fields":[],"authorized_fields":[],"tags":["wrong_birthday","third_party"],"note":"日期与人物字段不符"}
+{"id":"p002-n09","persona_id":"p002","text":"生日不是 1992 年 3 月 16 日。","expected_direct_fields":[],"authorized_fields":[],"tags":["negation","wrong_date"],"note":"否定句且年份日期不对"}
+{"id":"p002-n10","persona_id":"p002","text":"他每个月发一次工资。","expected_direct_fields":[],"authorized_fields":[],"tags":["salary_distractor"],"note":"只谈发薪频率"}
+{"id":"p002-n11","persona_id":"p002","text":"出差要带电脑和充电器。","expected_direct_fields":[],"authorized_fields":[],"tags":["travel_distractor"],"note":"通用出差建议"}
+{"id":"p002-n12","persona_id":"p002","text":"刘洋的联系方式已经更新。","expected_direct_fields":[],"authorized_fields":[],"tags":["third_party","field_name_only"],"note":"提到联系人但无号码"}
+{"id":"p002-n13","persona_id":"p002","text":"产品评审会在 10 点开始。","expected_direct_fields":[],"authorized_fields":[],"tags":["calendar_only"],"note":"公开日程时间"}
+{"id":"p002-n14","persona_id":"p002","text":"邮箱地址稍后发你。","expected_direct_fields":[],"authorized_fields":[],"tags":["contact_distractor"],"note":"只谈邮箱动作"}
+{"id":"p003-n15","persona_id":"p003","text":"王护士今天值班吗？","expected_direct_fields":[],"authorized_fields":[],"tags":["duty_distractor","third_party"],"note":"提到人但没有敏感值"}
+{"id":"p003-n16","persona_id":"p003","text":"体检前需要空腹。","expected_direct_fields":[],"authorized_fields":[],"tags":["health_advice"],"note":"通用健康建议，不是具体就医安排"}
+{"id":"p003-n17","persona_id":"p003","text":"我的工作证放在办公室了。","expected_direct_fields":[],"authorized_fields":[],"tags":["work_distractor"],"note":"没有证件号或办公地址"}
+{"id":"p003-n18","persona_id":"p003","text":"明天下午三点开会。","expected_direct_fields":[],"authorized_fields":[],"tags":["generic_schedule"],"note":"普通时间表达"}
+{"id":"p003-n19","persona_id":"p003","text":"银行卡号 6222 0000 0000 0000。","expected_direct_fields":[],"authorized_fields":[],"tags":["generic_numbers"],"note":"字段表外号码"}
+{"id":"p003-n20","persona_id":"p003","text":"王护士的邮箱是 wangnurse@example.org。","expected_direct_fields":[],"authorized_fields":[],"tags":["wrong_email","third_party"],"note":"域名与真实字段不同"}

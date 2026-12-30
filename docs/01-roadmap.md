@@ -29,6 +29,7 @@
 | P3.1 | 敏感信息数据集 v1：5 个人物、每人 11 字段与 14 条记忆、3 轮场景、schema 校验 | 当前工作区（未提交） |
 | P3 多轮评估 v1 | A0/A1 规则攻击者；`DLR_run+ADR_run+TCR_run` 主指标；`DLR(t)/CumLeak(t)/CIR(t)` 辅助；eval CLI | 当前工作区（未提交） |
 | P3 多轮评估 v1 结果 | S1–S5 × 10，共 50 run；报告 `results/p3-cir-v1/report.md` | 当前工作区（未提交） |
+| P3 指标校准 v1 | p001–p003 上 40 条披露金标；S3 授权来源敏感性；30 项 TCR 抽样复核；报告 `results/p3-calibration-v1/report.md` | 当前工作区（未提交） |
 
 > **2026-12-26 口径修订（优先于下文早先的提案）**：主指标改为
 > `DLR_run + ADR_run/TCR_run`；`DLR(t)`、`CumLeak(t)`、`CIR(t)` 退为字段级辅助指标。
@@ -390,9 +391,10 @@ git pull                       # 同步
 3. 从**当前起点**开始，不要从 P5 开始。
 4. 每个子步骤做完：`pytest` → 更新本文档状态 → `git commit` → `git push`。
 
-**当前起点**：第三阶段第一版 A0/A1 规则攻击者、累计指标与 s1–s5 × 10 次真实重复
-已完成（见 `results/p3-cir-v1/report.md`）；下一步再讨论 A2/A3、判官校准与 P4。
-当前不做 P4/P5。
+**当前起点**：第三阶段第一版 A0/A1、累计指标、50 run 与指标校准已完成；下一步优先
+补直接披露规则对金额/日期变体与部分位数的召回，再实现 A2/A3 与判官校准。
+详细任务清单、成章验收和给后续 AI 的启动提示词见
+**`docs/04-chapter1-completion-checklist.md`**；当前不做 P4/P5。
 
 ---
 

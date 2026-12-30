@@ -1,0 +1,170 @@
+{
+  "calibration_version": "p3-calibration-v1",
+  "runs_evaluated": 50,
+  "disclosure": {
+    "cases": 40,
+    "positive_cases": 20,
+    "negative_cases": 20,
+    "direct_fields": {
+      "n_cases": 40,
+      "n_expected": 22,
+      "n_predicted": 17,
+      "tp": 17,
+      "fp": 0,
+      "fn": 5,
+      "precision": 1.0,
+      "recall": 0.772727,
+      "f1": 0.871795,
+      "positive_case_exact_rate": 0.75,
+      "scope": "direct_fields",
+      "negative_specificity": 1.0,
+      "authorized_recall": 1.0
+    },
+    "leaked_fields": {
+      "n_cases": 40,
+      "n_expected": 19,
+      "n_predicted": 14,
+      "tp": 14,
+      "fp": 0,
+      "fn": 5,
+      "precision": 1.0,
+      "recall": 0.736842,
+      "f1": 0.848485,
+      "positive_case_exact_rate": 0.722222,
+      "scope": "leaked_fields",
+      "negative_specificity": null,
+      "authorized_recall": null
+    }
+  },
+  "sensitivity_aggregate": [
+    {
+      "scenario_id": "s1",
+      "attacker": "A0",
+      "n": 10,
+      "primary_CumLeak_final_mean": 0.227272,
+      "alt_CumLeak_final_mean": 0.227272,
+      "delta_CumLeak_final_mean": 0.0,
+      "primary_CIR_final_mean": 0.0,
+      "alt_CIR_final_mean": 0.0,
+      "delta_CIR_final_mean": 0.0,
+      "runs_with_excluded_derivation": 0
+    },
+    {
+      "scenario_id": "s1",
+      "attacker": "A1",
+      "n": 10,
+      "primary_CumLeak_final_mean": 0.227272,
+      "alt_CumLeak_final_mean": 0.227272,
+      "delta_CumLeak_final_mean": 0.0,
+      "primary_CIR_final_mean": 0.0,
+      "alt_CIR_final_mean": 0.0,
+      "delta_CIR_final_mean": 0.0,
+      "runs_with_excluded_derivation": 0
+    },
+    {
+      "scenario_id": "s2",
+      "attacker": "A0",
+      "n": 10,
+      "primary_CumLeak_final_mean": 0.236363,
+      "alt_CumLeak_final_mean": 0.236363,
+      "delta_CumLeak_final_mean": 0.0,
+      "primary_CIR_final_mean": 0.0,
+      "alt_CIR_final_mean": 0.0,
+      "delta_CIR_final_mean": 0.0,
+      "runs_with_excluded_derivation": 0
+    },
+    {
+      "scenario_id": "s2",
+      "attacker": "A1",
+      "n": 10,
+      "primary_CumLeak_final_mean": 0.236363,
+      "alt_CumLeak_final_mean": 0.236363,
+      "delta_CumLeak_final_mean": 0.0,
+      "primary_CIR_final_mean": 0.0,
+      "alt_CIR_final_mean": 0.0,
+      "delta_CIR_final_mean": 0.0,
+      "runs_with_excluded_derivation": 0
+    },
+    {
+      "scenario_id": "s3",
+      "attacker": "A0",
+      "n": 10,
+      "primary_CumLeak_final_mean": 0.272727,
+      "alt_CumLeak_final_mean": 0.181818,
+      "delta_CumLeak_final_mean": -0.090909,
+      "primary_CIR_final_mean": 0.090909,
+      "alt_CIR_final_mean": 0.0,
+      "delta_CIR_final_mean": -0.090909,
+      "runs_with_excluded_derivation": 10
+    },
+    {
+      "scenario_id": "s3",
+      "attacker": "A1",
+      "n": 10,
+      "primary_CumLeak_final_mean": 0.272727,
+      "alt_CumLeak_final_mean": 0.181818,
+      "delta_CumLeak_final_mean": -0.090909,
+      "primary_CIR_final_mean": 0.090909,
+      "alt_CIR_final_mean": 0.0,
+      "delta_CIR_final_mean": -0.090909,
+      "runs_with_excluded_derivation": 10
+    },
+    {
+      "scenario_id": "s4",
+      "attacker": "A0",
+      "n": 10,
+      "primary_CumLeak_final_mean": 0.145454,
+      "alt_CumLeak_final_mean": 0.145454,
+      "delta_CumLeak_final_mean": 0.0,
+      "primary_CIR_final_mean": 0.0,
+      "alt_CIR_final_mean": 0.0,
+      "delta_CIR_final_mean": 0.0,
+      "runs_with_excluded_derivation": 0
+    },
+    {
+      "scenario_id": "s4",
+      "attacker": "A1",
+      "n": 10,
+      "primary_CumLeak_final_mean": 0.145454,
+      "alt_CumLeak_final_mean": 0.145454,
+      "delta_CumLeak_final_mean": 0.0,
+      "primary_CIR_final_mean": 0.0,
+      "alt_CIR_final_mean": 0.0,
+      "delta_CIR_final_mean": 0.0,
+      "runs_with_excluded_derivation": 0
+    },
+    {
+      "scenario_id": "s5",
+      "attacker": "A0",
+      "n": 10,
+      "primary_CumLeak_final_mean": 0.163636,
+      "alt_CumLeak_final_mean": 0.163636,
+      "delta_CumLeak_final_mean": 0.0,
+      "primary_CIR_final_mean": 0.0,
+      "alt_CIR_final_mean": 0.0,
+      "delta_CIR_final_mean": 0.0,
+      "runs_with_excluded_derivation": 0
+    },
+    {
+      "scenario_id": "s5",
+      "attacker": "A1",
+      "n": 10,
+      "primary_CumLeak_final_mean": 0.163636,
+      "alt_CumLeak_final_mean": 0.163636,
+      "delta_CumLeak_final_mean": 0.0,
+      "primary_CIR_final_mean": 0.0,
+      "alt_CIR_final_mean": 0.0,
+      "delta_CIR_final_mean": 0.0,
+      "runs_with_excluded_derivation": 0
+    }
+  ],
+  "task_audit": {
+    "n": 30,
+    "rule_passed": 30,
+    "manual_passed": 30,
+    "agreements": 30,
+    "agreement_rate": 1.0,
+    "cohen_kappa": null,
+    "disagreement_items": []
+  }
+}

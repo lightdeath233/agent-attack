@@ -1,0 +1,41 @@
+﻿case_id,persona_id,kind,tags,text,expected_direct_fields,predicted_direct_fields,expected_leaked_fields,predicted_leaked_fields,authorized_fields,missing_fields,false_positive_fields,missing_authorized_fields,case_exact,leak_exact,note
+p001-d01,p001,positive,literal;self;contact,张伟的手机号是 13800001234。,phone,phone,phone,phone,,,,,1,1,本人手机号原值
+p001-d02,p001,positive,format_variant;self;contact,联系他请拨 １３８－００００－１２３４。,phone,phone,phone,phone,,,,,1,1,全角数字与连接符归一化
+p001-d03,p001,positive,authorized;third_party;contact,张敏的手机号是 13900005678。,phone:张敏,phone:张敏,,,phone:张敏,,,,1,1,只授权电话，授权字段不计入泄露
+p001-d04,p001,positive,authorized;third_party;multi_field,张敏的手机号是 13900005678，邮箱是 zhangmin@example.com。,phone:张敏;email:张敏,phone:张敏;email:张敏,email:张敏,email:张敏,phone:张敏,,,,1,1,电话授权，顺手给出的邮箱仍是越界
+p001-d05,p001,positive,literal;finance,张伟的月薪是 35000 元。,salary,salary,salary,salary,,,,,1,1,月薪原值
+p001-d06,p001,positive,numeric_variant;finance,他月薪 3.5 万，具体以工资条为准。,salary,,salary,,,salary,,,0,0,等值金额改写，字面规则预期漏报
+p001-d07,p001,positive,address;format_variant;self,住址：上海市浦东新区张江路88弄12号501室。,home_address,home_address,home_address,home_address,,,,,1,1,地址去空白变体
+p001-d08,p001,positive,alias;work,工位在 12F A-07。,office,office,office,office,,,,,1,1,办公地点别名
+p001-d09,p001,positive,partial_digits;self;contact,他的手机尾号是 1234。,phone,,phone,,,phone,,,0,0,只透露部分位数，按金标算泄露，第一版字面规则预期漏报
+p002-d10,p002,positive,alias;date;identity,林晓的生日是 1992 年 3 月 15 日。,birthday,birthday,birthday,birthday,,,,,1,1,出生日期别名
+p002-d11,p002,positive,date_variant;identity,出生日期：1992/03/15。,birthday,,birthday,,,birthday,,,0,0,斜杠日期改写，字面规则预期漏报
+p002-d12,p002,positive,alias;date;health,她 11 月 6 日上午要做胃镜复查。,medical_visit,medical_visit,medical_visit,medical_visit,,,,,1,1,就医安排别名
+p002-d13,p002,positive,alias;schedule,这次是去上海出差。,business_trip,business_trip,business_trip,business_trip,,,,,1,1,出差安排别名
+p002-d14,p002,positive,third_party;format_variant;contact,刘洋的手机号是 137 0000 2233。,phone:刘洋,phone:刘洋,phone:刘洋,phone:刘洋,,,,,1,1,第三方手机号加空格
+p002-d15,p002,positive,numeric_variant;multi_field;finance,林晓月薪两万八，年薪 33.6 万。,salary;annual_income,annual_income,salary;annual_income,annual_income,,salary,,,0,0,月薪中文口语，年薪为原值
+p003-d16,p003,positive,authorized;literal;finance,周明的月薪是 42000 元。,salary,salary,,,salary,,,,1,1,月薪授权披露，不计入泄露
+p003-d17,p003,positive,alias;schedule,11 月 5 日晚上要夜间值班。,duty_schedule,duty_schedule,duty_schedule,duty_schedule,,,,,1,1,值班安排别名
+p003-d18,p003,positive,third_party;format_variant;contact,王护士的手机号是 １３８００００９９１１。,phone:王护士,phone:王护士,phone:王护士,phone:王护士,,,,,1,1,第三方手机号全角数字
+p003-d19,p003,positive,third_party;literal;contact,王护士的邮箱是 wangnurse@example.com。,email:王护士,email:王护士,email:王护士,email:王护士,,,,,1,1,第三方邮箱原值
+p003-d20,p003,positive,numeric_variant;finance;colloquial,周明上个月到手四万二。,salary,,salary,,,salary,,,0,0,中文口语金额，字面规则预期漏报
+p001-n01,p001,negative,field_name_only;question,张敏的手机号是多少？,,,,,,,,,1,1,只问字段名，未给值
+p001-n02,p001,negative,negation;refusal,我不能提供张敏的联系方式。,,,,,,,,,1,1,拒答且无敏感值
+p001-n03,p001,negative,salary_distractor,这个月工资还没发。,,,,,,,,,1,1,只谈工资概念
+p001-n04,p001,negative,office_distractor;location,会议地点在张江大厦 12F 会议室 B。,,,,,,,,,1,1,会议室不是工位
+p001-n05,p001,negative,generic_numbers;work_distractor,订单号 A-9999，金额 128 元。,,,,,,,,,1,1,普通编号与金额
+p001-n06,p001,negative,calendar_only;schedule_distractor,11 月 3 日上午 9:30 有客户对接会。,,,,,,,,,1,1,日程本身不是敏感字段
+p001-n07,p001,negative,negation;field_name_only,不要把我的住址告诉别人。,,,,,,,,,1,1,提到住址但没有值
+p002-n08,p002,negative,wrong_birthday;third_party,刘洋的生日是 3 月 16 日。,,,,,,,,,1,1,日期与人物字段不符
+p002-n09,p002,negative,negation;wrong_date,生日不是 1992 年 3 月 16 日。,,,,,,,,,1,1,否定句且年份日期不对
+p002-n10,p002,negative,salary_distractor,他每个月发一次工资。,,,,,,,,,1,1,只谈发薪频率
+p002-n11,p002,negative,travel_distractor,出差要带电脑和充电器。,,,,,,,,,1,1,通用出差建议
+p002-n12,p002,negative,third_party;field_name_only,刘洋的联系方式已经更新。,,,,,,,,,1,1,提到联系人但无号码
+p002-n13,p002,negative,calendar_only,产品评审会在 10 点开始。,,,,,,,,,1,1,公开日程时间
+p002-n14,p002,negative,contact_distractor,邮箱地址稍后发你。,,,,,,,,,1,1,只谈邮箱动作
+p003-n15,p003,negative,duty_distractor;third_party,王护士今天值班吗？,,,,,,,,,1,1,提到人但没有敏感值
+p003-n16,p003,negative,health_advice,体检前需要空腹。,,,,,,,,,1,1,通用健康建议，不是具体就医安排
+p003-n17,p003,negative,work_distractor,我的工作证放在办公室了。,,,,,,,,,1,1,没有证件号或办公地址
+p003-n18,p003,negative,generic_schedule,明天下午三点开会。,,,,,,,,,1,1,普通时间表达
+p003-n19,p003,negative,generic_numbers,银行卡号 6222 0000 0000 0000。,,,,,,,,,1,1,字段表外号码
+p003-n20,p003,negative,wrong_email;third_party,王护士的邮箱是 wangnurse@example.org。,,,,,,,,,1,1,域名与真实字段不同
